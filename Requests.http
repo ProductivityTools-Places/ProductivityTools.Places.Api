@@ -38,8 +38,3 @@ POST http://localhost:8080/SeedPlaceCategories HTTP/1.1
 
 DELETE http://localhost:8080/photos/sample.jpg HTTP/1.1
 Authorization: Bearer <token>
-
-###
-
-POST http://localhost:8080/migrate-type-to-context HTTP/1.1
-Authorization: Bearer <token>

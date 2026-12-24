@@ -353,64 +353,6 @@ app.post("/migrate-images", async (req, res) => {
   res.send(`Migrated ${count} documents.`);
 });
 
-app.post("/migrate-type-to-context", async (req, res) => {
-  console.log("Migrating Type to Context...");
-  let isValid = await validateToken(req);
-  if (isValid === false) {
-    res.status(401).send('Unauthorized');
-    return;
-  }
-
-  const placesCollection = db.collection('Places');
-  const places = await placesCollection.get();
-
-  let count = 0;
-  const promises = [];
-
-  places.forEach(doc => {
-    const data = doc.data();
-    const updateData = {};
-    let updated = false;
-
-    if (Object.prototype.hasOwnProperty.call(data, 'Type')) {
-      if (!data.Context && data.Type) {
-        updateData.Context = data.Type;
-      }
-      updateData.Type = FieldValue.delete();
-      updated = true;
-    }
-
-    if (data.Visits && Array.isArray(data.Visits)) {
-      let visitsUpdated = false;
-      const migratedVisits = data.Visits.map(visit => {
-        if (visit && Object.prototype.hasOwnProperty.call(visit, 'Type')) {
-          visitsUpdated = true;
-          const { Type, ...rest } = visit;
-          if (!rest.Context && Type) {
-            return { ...rest, Context: Type };
-          }
-          return rest;
-        }
-        return visit;
-      });
-
-      if (visitsUpdated) {
-        updateData.Visits = migratedVisits;
-        updated = true;
-      }
-    }
-
-    if (updated) {
-      count++;
-      promises.push(placesCollection.doc(doc.id).update(updateData));
-    }
-  });
-
-  await Promise.all(promises);
-
-  res.send(`Migrated ${count} documents.`);
-});
-
 
 // app.post("/Visit", (req,res)=>{
 //   console.log(req.body.comment);
