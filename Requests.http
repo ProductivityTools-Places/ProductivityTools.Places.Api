@@ -20,5 +20,26 @@ POST http://localhost:8080/SeedPlaceTypes HTTP/1.1
 
 ###
 
+GET http://localhost:8080/PlaceContexts HTTP/1.1
+
+###
+
+POST http://localhost:8080/SeedPlaceContexts HTTP/1.1
+
+###
+
+GET http://localhost:8080/PlaceCategories HTTP/1.1
+
+###
+
+POST http://localhost:8080/SeedPlaceCategories HTTP/1.1
+
+###
+
 DELETE http://localhost:8080/photos/sample.jpg HTTP/1.1
+Authorization: Bearer <token>
+
+###
+
+POST http://localhost:8080/migrate-type-to-context HTTP/1.1
 Authorization: Bearer <token>

@@ -221,6 +221,28 @@ app.get("/PlaceTypes", async (req, res) => {
   }
 })
 
+app.get("/PlaceContexts", async (req, res) => {
+  console.log("Place Contexts")
+  const docRef = db.collection('Dictionaries').doc('PlaceContexts');
+  const doc = await docRef.get();
+  if (!doc.exists) {
+    res.json([]);
+  } else {
+    res.json(doc.data().values || []);
+  }
+})
+
+app.get("/PlaceCategories", async (req, res) => {
+  console.log("Place Categories")
+  const docRef = db.collection('Dictionaries').doc('PlaceCategories');
+  const doc = await docRef.get();
+  if (!doc.exists) {
+    res.json([]);
+  } else {
+    res.json(doc.data().values || []);
+  }
+})
+
 app.get("/get-photos-base-url", (req, res) => {
   res.send(imagePrefix);
 });
@@ -260,6 +282,24 @@ app.post("/SeedPlaceTypes", async (req, res) => {
   const docRef = db.collection('Dictionaries').doc('PlaceTypes');
   
   await docRef.set({ values: types });
+  res.send('Seeded');
+})
+
+app.post("/SeedPlaceContexts", async (req, res) => {
+  console.log('SeedPlaceContexts');
+  const contexts = ['Company', 'Family'];
+  const docRef = db.collection('Dictionaries').doc('PlaceContexts');
+
+  await docRef.set({ values: contexts });
+  res.send('Seeded');
+})
+
+app.post("/SeedPlaceCategories", async (req, res) => {
+  console.log('SeedPlaceCategories');
+  const categories = ['Gym', 'Swimming Pool', 'Restaurant', 'Others'];
+  const docRef = db.collection('Dictionaries').doc('PlaceCategories');
+
+  await docRef.set({ values: categories });
   res.send('Seeded');
 })
 
@@ -305,6 +345,64 @@ app.post("/migrate-images", async (req, res) => {
     if (updated) {
       count++;
       promises.push(placesCollection.doc(doc.id).update(data));
+    }
+  });
+
+  await Promise.all(promises);
+
+  res.send(`Migrated ${count} documents.`);
+});
+
+app.post("/migrate-type-to-context", async (req, res) => {
+  console.log("Migrating Type to Context...");
+  let isValid = await validateToken(req);
+  if (isValid === false) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  const placesCollection = db.collection('Places');
+  const places = await placesCollection.get();
+
+  let count = 0;
+  const promises = [];
+
+  places.forEach(doc => {
+    const data = doc.data();
+    const updateData = {};
+    let updated = false;
+
+    if (Object.prototype.hasOwnProperty.call(data, 'Type')) {
+      if (!data.Context && data.Type) {
+        updateData.Context = data.Type;
+      }
+      updateData.Type = FieldValue.delete();
+      updated = true;
+    }
+
+    if (data.Visits && Array.isArray(data.Visits)) {
+      let visitsUpdated = false;
+      const migratedVisits = data.Visits.map(visit => {
+        if (visit && Object.prototype.hasOwnProperty.call(visit, 'Type')) {
+          visitsUpdated = true;
+          const { Type, ...rest } = visit;
+          if (!rest.Context && Type) {
+            return { ...rest, Context: Type };
+          }
+          return rest;
+        }
+        return visit;
+      });
+
+      if (visitsUpdated) {
+        updateData.Visits = migratedVisits;
+        updated = true;
+      }
+    }
+
+    if (updated) {
+      count++;
+      promises.push(placesCollection.doc(doc.id).update(updateData));
     }
   });
 
