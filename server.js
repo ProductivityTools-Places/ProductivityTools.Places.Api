@@ -296,7 +296,7 @@ app.post("/SeedPlaceContexts", async (req, res) => {
 
 app.post("/SeedPlaceCategories", async (req, res) => {
   console.log('SeedPlaceCategories');
-  const categories = ['Gym', 'Swimming Pool', 'Restaurant', 'Others'];
+  const categories = ['Gym', 'Swimming Pool', 'Restaurant', 'Hotel', 'Fun', 'Others'];
   const docRef = db.collection('Dictionaries').doc('PlaceCategories');
 
   await docRef.set({ values: categories });
