@@ -38,3 +38,41 @@ POST http://localhost:8080/SeedPlaceCategories HTTP/1.1
 
 DELETE http://localhost:8080/photos/sample.jpg HTTP/1.1
 Authorization: Bearer <token>
+
+###
+
+GET http://localhost:8080/AreaList HTTP/1.1
+Authorization: Bearer <token>
+
+###
+
+POST http://localhost:8080/NewArea HTTP/1.1
+content-type: application/json
+Authorization: Bearer <token>
+
+{
+    "Name": "Małopolska",
+    "Cities": ["Kraków", "Zakopane"]
+}
+
+###
+
+POST http://localhost:8080/UpdateArea HTTP/1.1
+content-type: application/json
+Authorization: Bearer <token>
+
+{
+    "id": "<area-id>",
+    "Name": "Małopolska",
+    "Cities": ["Kraków", "Zakopane", "Wieliczka"]
+}
+
+###
+
+POST http://localhost:8080/DeleteArea HTTP/1.1
+content-type: application/json
+Authorization: Bearer <token>
+
+{
+    "id": "<area-id>"
+}

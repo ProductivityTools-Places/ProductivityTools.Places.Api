@@ -276,6 +276,71 @@ app.post("/DeletePlace", async (req, res) => {
   res.send(`Deleted`);
 })
 
+app.get("/AreaList", async (req, res) => {
+  console.log("Area List");
+  let isValid = await validateToken(req);
+  if (isValid === false) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  const areasCollection = db.collection('Areas');
+  const areas = await areasCollection.get();
+  const result = [];
+  areas.forEach(doc => {
+    result.push({ id: doc.id, ...doc.data() });
+  });
+  res.json(result);
+})
+
+app.post("/NewArea", async (req, res) => {
+  console.log('NewArea');
+  let isValid = await validateToken(req);
+  if (isValid === false) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  const areaData = {
+    Name: (req.body.Name || '').trim(),
+    Cities: Array.isArray(req.body.Cities)
+      ? [...new Set(req.body.Cities.map(c => String(c).trim()).filter(Boolean))]
+      : []
+  };
+  const docRef = await db.collection('Areas').add(areaData);
+  res.json({ id: docRef.id, ...areaData });
+})
+
+app.post("/UpdateArea", async (req, res) => {
+  console.log('UpdateArea');
+  let isValid = await validateToken(req);
+  if (isValid === false) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  const areaData = {
+    Name: (req.body.Name || '').trim(),
+    Cities: Array.isArray(req.body.Cities)
+      ? [...new Set(req.body.Cities.map(c => String(c).trim()).filter(Boolean))]
+      : []
+  };
+  await db.collection('Areas').doc(req.body.id).set(areaData);
+  res.json({ id: req.body.id, ...areaData });
+})
+
+app.post("/DeleteArea", async (req, res) => {
+  console.log('DeleteArea');
+  let isValid = await validateToken(req);
+  if (isValid === false) {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  await db.collection('Areas').doc(req.body.id).delete();
+  res.send('Deleted');
+})
+
 app.post("/SeedPlaceTypes", async (req, res) => {
   console.log('SeedPlaceTypes');
   const types = ['Restaurant', 'Sport', 'Attraction'];
